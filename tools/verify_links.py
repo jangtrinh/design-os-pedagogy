@@ -2,6 +2,7 @@
 """Audit local Markdown links and headings; external URLs are not fetched."""
 import argparse
 import json
+import signal
 import sys
 from pathlib import Path
 
@@ -28,4 +29,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    if hasattr(signal, "SIGPIPE"):
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # `| head` ends the report quietly
     raise SystemExit(main())
