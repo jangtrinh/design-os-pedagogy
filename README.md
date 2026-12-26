@@ -96,13 +96,13 @@ New modules go through `tools/pedagogy_pipeline.py`: a `--dry-run` preview, an i
 
 ## The Grade 1 course
 
-[`courses/vi-vn-grade-1-math/`](courses/vi-vn-grade-1-math/) is a Grade 1 mathematics course written against the Vietnamese 2018 general education programme: 35 weeks, 3 periods a week, 105 sessions and 24 outcomes. `tools/course_audit.py` recomputes 111 answer keys, counts 14 observational tasks and checks strand coverage (number 84, geometry 16, experience 5 sessions). `tools/render_course.py` turns the audited data into teacher-facing Markdown. The course is a draft for teacher review and has not been taught. See [`docs/course-audit.md`](docs/course-audit.md).
+[`courses/vi-vn-grade-1-math/`](courses/vi-vn-grade-1-math/) is a Grade 1 mathematics course written against the Vietnamese 2018 general education programme: 35 weeks, 3 periods a week, 105 sessions and 24 outcomes. `tools/course_audit.py` recomputes 111 answer keys, compares 85 printed prompts and 50 practice answers with their keys, counts 14 observational tasks and checks strand coverage (number 84, geometry 16, experience 5 sessions). `tools/render_course.py` turns the audited data into teacher-facing Markdown. The course is a draft for teacher review and has not been taught. See [`docs/course-audit.md`](docs/course-audit.md).
 
 ## Checks
 
 ```bash
-python3 scripts/self_check.py                    # required files and manifests are present
-.venv/bin/python -B -m unittest discover -s tests # 98 tests
+python3 scripts/self_check.py                    # required files, manifests and versions agree
+.venv/bin/python -B -m unittest discover -s tests # 129 tests
 .venv/bin/python -B tools/knowledge_registry.py
 .venv/bin/python -B tools/verify_links.py
 ```
