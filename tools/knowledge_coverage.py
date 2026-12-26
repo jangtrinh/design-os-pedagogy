@@ -11,7 +11,13 @@ from pathlib import Path
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tools.knowledge.coverage import DIMENSIONS, coverage_report, markdown_report
+try:
+    from tools.knowledge.coverage import DIMENSIONS, coverage_report, markdown_report
+except ModuleNotFoundError as error:
+    if __name__ != "__main__" or error.name not in ("yaml", "markdown_it"):
+        raise
+    print(f"Coverage dependency unavailable: {error}. Install requirements.txt.", file=sys.stderr)
+    raise SystemExit(2) from None
 
 
 def main(argv: list[str] | None = None) -> int:

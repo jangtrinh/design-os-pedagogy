@@ -71,7 +71,7 @@ You play the teacher. A simulated Grade 6 student gives an answer, and you choos
 <sub>design:os by Jang</sub>
 
 - The student lines and the coaching feedback follow authored branches. Your free text is saved but not graded.
-- Sessions are stored in SQLite (`.data/rehearsal.sqlite3`, or a folder you pass with `--data-dir`). They keep revisions, handle duplicate submits, and can be reopened, replayed and exported as Markdown or JSON. The list shows the latest 100 sessions.
+- Sessions are stored in SQLite (`.data/rehearsal.sqlite3`, or a folder you pass with `--data-dir`; inside this repository only `.data` is accepted). They keep revisions, handle duplicate submits, and can be reopened, replayed and exported as Markdown or JSON. The list shows the latest 100 sessions.
 - Each session records the version and fingerprint of the case pack. If the pack changes, older sessions can still be read and exported but not continued.
 - It is a local, single-user service, not a hosted multi-account system. It does not certify teaching skill.
 

@@ -3,6 +3,7 @@
 
 import argparse
 import errno
+import os
 import socket
 import sqlite3
 from pathlib import Path
@@ -21,6 +22,16 @@ def port_answers(port):
         return probe.connect_ex(("127.0.0.1", port)) == 0
 
 
+def is_private(folder):
+    """Inside the project only .data is ignored by Git; teachers' words must not end up in a published folder."""
+    places = [folder, *folder.parents]
+    for child, place in zip([None, *places], places):
+        # samefile also recognises the project when its path is written in another letter case.
+        if os.path.exists(place) and os.path.samefile(place, ROOT):
+            return child is not None and child.name == ".data"
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8876)
@@ -29,9 +40,9 @@ def main():
     if not 0 <= args.port <= 65535:
         parser.error("--port must be between 0 and 65535; 0 selects a free port")
     data_dir = args.data_dir.resolve()
-    if data_dir == ROOT or any(data_dir.is_relative_to(p) for p in ROOT.iterdir()
-                               if p.is_dir() and p.name[:2].isdigit()):
-        parser.error("Session data must be separate from the content directories")
+    if not is_private(data_dir):
+        parser.error("Session data inside this project must stay in .data, which Git ignores. "
+                     "Use --data-dir .data/NAME or a folder outside the project")
     port_busy = (f"Cannot start rehearsal: port {args.port} is already in use on this computer. "
                  "Stop the program that holds it, or use --port 0 to pick a free port.\n")
     if args.port and port_answers(args.port):

@@ -12,7 +12,7 @@ Coaching cites a recorded teacher turn and comments on the selected action. Lead
 
 ## Run and persistence
 
-Run python3 run_rehearsal.py --port 0 from the root. Open the printed loopback address. The default port is 8876. Data defaults to .data/rehearsal.sqlite3; --data-dir selects a separate test or pilot directory.
+Run python3 run_rehearsal.py --port 0 from the root. Open the printed loopback address. The default port is 8876. Data defaults to .data/rehearsal.sqlite3; --data-dir selects a separate test or pilot directory. Inside the project only .data and its subfolders are accepted, because Git ignores them; any folder outside the project is accepted.
 
 Snapshots, events and idempotency records are stored transactionally. Sessions retain pack version and SHA-256. After the pack changes, old sessions remain readable/exportable; advancement and replay return pack_changed. No automatic migration is provided. Listing returns the latest 100 sessions; known older URLs remain accessible.
 

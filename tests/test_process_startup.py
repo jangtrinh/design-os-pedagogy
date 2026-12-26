@@ -1,9 +1,11 @@
 """Verify bounded startup and database preservation using actual child processes."""
 import hashlib
+import shutil
 import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -85,6 +87,45 @@ class StartupBoundaryTests(unittest.TestCase):
                 self.assertIn(f"port {port} is already in use", errors)
                 self.assertIn("--port 0", errors)
                 self.assertFalse(data.exists())
+
+    def test_sessions_inside_the_project_are_kept_only_in_its_private_folder(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            project = Path(temporary) / "project"
+            shutil.copytree(ROOT / "rehearsal", project / "rehearsal", ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copyfile(ROOT / "run_rehearsal.py", project / "run_rehearsal.py")
+            for name in ("docs", "10-foundations", ".data"):
+                (project / name).mkdir()
+            (project / "link").symlink_to(project / "docs")
+            before = sorted(project.rglob("*"))
+            (Path(temporary) / "outside").mkdir()
+
+            def start(folder):
+                child = subprocess.Popen([sys.executable, "-B", str(project / "run_rehearsal.py"), "--port", "0",
+                                          "--data-dir", str(folder)], cwd=project, text=True,
+                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                timer = threading.Timer(10, child.kill)
+                timer.start()
+                try:
+                    line = child.stdout.readline()
+                    if line:
+                        child.terminate()
+                    return line, child.communicate()[1], child.returncode
+                finally:
+                    timer.cancel()
+
+            folders = [Path(temporary) / "PROJECT/docs/x"] if (Path(temporary) / "PROJECT").exists() else []
+            for folder in (*folders, "docs/sessions", "DOCS/sessions", "10-foundations/x", "10-FOUNDATIONS/x", "new", ".",
+                           "docs/../docs/x", "link/x", ".database"):
+                with self.subTest(folder=folder):
+                    line, errors, code = start(folder)
+                    self.assertEqual((line, code), ("", 2), errors)
+                    self.assertIn(".data", errors)
+                    self.assertEqual(sorted(project.rglob("*")), before)
+            for folder in (Path(temporary) / "outside", Path(temporary) / "outside/new", ".data/pilot"):
+                with self.subTest(folder=folder):
+                    line, errors, _ = start(folder)
+                    self.assertIn("http://127.0.0.1:", line, errors)
+                    self.assertTrue((project / folder / "rehearsal.sqlite3").is_file())
 
 
 if __name__ == "__main__":

@@ -9,8 +9,14 @@ from pathlib import Path
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tools.course_support.audit import audit_bundle, load_bundle
-from tools.knowledge_registry import build_registry
+try:
+    from tools.course_support.audit import audit_bundle, load_bundle
+    from tools.knowledge_registry import build_registry
+except ModuleNotFoundError as error:
+    if __name__ != "__main__" or error.name not in ("yaml", "markdown_it"):
+        raise
+    print(f"Course audit dependency unavailable: {error}. Install requirements.txt.", file=sys.stderr)
+    raise SystemExit(2) from None
 
 
 def main(argv=None):

@@ -36,6 +36,8 @@ def _build(root: Path, overrides: dict[Path, str] | None = None,
         paths.update((root / folder).rglob("*.md"))
     for extension in ("*.yaml", "*.yml"):
         paths.update((root / "60-evidence").rglob(extension))
+    if not paths:
+        errors.append(f"REGISTRY: no records found under {root}")
     by_id, duplicates = {}, set()
     for path in sorted(paths):
         try:
