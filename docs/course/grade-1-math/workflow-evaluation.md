@@ -60,4 +60,4 @@ Lưu ý khác đã xử lý khi thiết kế checker: 6+4 và 10-6 là kiến th
 
 Lượt hồi quy cuối chạy đạt 98 tests (78 cũ và 20 mới). Registry ghi 98 records, 350 tham chiếu, không có lỗi hay liên kết chưa giải quyết; 62 cảnh báo legacy vẫn được giữ. Kiểm tra liên kết Markdown không có lỗi, sáu bản ghi kiến thức thêm/sửa được kiểm tra hợp lệ và bảy file Python mới/sửa được kiểm tra cú pháp. Báo cáo giữ nguyên trạng thái chưa có giáo viên độc lập hoặc học sinh thật.
 
-Kết quả cuối và hash đầu vào được ghi ở plans/20260917-vietnam-grade1-course-test/final-checks.json. Lệnh tái chạy và phạm vi kiểm có tại [docs/course-audit.md](../../docs/course-audit.md). Nếu dữ liệu thay đổi, chạy lại checker và renderer; kết quả cũ chỉ áp dụng cho các hash đã lưu.
+Kết quả cuối và hash đầu vào được ghi ở plans/20260917-vietnam-grade1-course-test/final-checks.json. Lệnh tái chạy và phạm vi kiểm có tại [docs/course-audit.md](../../course-audit.md). Nếu dữ liệu thay đổi, chạy lại checker và renderer; kết quả cũ chỉ áp dụng cho các hash đã lưu.

@@ -26,7 +26,7 @@ Không có bài tập bắt buộc ngoài lớp. Hoạt động gia đình ngắ
 
 ## Căn cứ
 
-Đối chiếu [Chương trình môn Toán lớp 1](../../60-evidence/sources/evidence-vn-2018-grade1-mathematics.md), [TT27/2020 về đánh giá](../../60-evidence/sources/evidence-vn-2020-primary-assessment.md) và [thông báo SGK năm học 2026-2027](../../60-evidence/sources/evidence-vn-2026-textbook-context.md). Các thẻ nguồn ghi rõ URL, trang/điều, phiên bản và phần đã đọc. Chưa đối chiếu trang/bài với toàn bộ SGK đang dùng ở một trường; không có số trang SGK được tự điền.
+Đối chiếu [Chương trình môn Toán lớp 1](https://github.com/jangtrinh/design-os-pedagogy/blob/main/60-evidence/sources/evidence-vn-2018-grade1-mathematics.md), [TT27/2020 về đánh giá](https://github.com/jangtrinh/design-os-pedagogy/blob/main/60-evidence/sources/evidence-vn-2020-primary-assessment.md) và [thông báo SGK năm học 2026-2027](https://github.com/jangtrinh/design-os-pedagogy/blob/main/60-evidence/sources/evidence-vn-2026-textbook-context.md). Các thẻ nguồn ghi rõ URL, trang/điều, phiên bản và phần đã đọc. Chưa đối chiếu trang/bài với toàn bộ SGK đang dùng ở một trường; không có số trang SGK được tự điền.
 
 Nội dung lõi gồm số đến 100; cộng/trừ không nhớ trong phạm vi quy định, nhẩm đến 10 và nhẩm số tròn chục; tình huống cộng/trừ; hình phẳng, khối, vị trí; đo độ dài, giờ đúng, tuần và lịch tờ; thực hành/trải nghiệm. Không biến nhân, chia, phân số, phương trình x, cộng nhớ/trừ mượn hoặc đọc phút thành yêu cầu bắt buộc lớp 1.
 
