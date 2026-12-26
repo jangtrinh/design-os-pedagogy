@@ -102,12 +102,13 @@ New modules go through `tools/pedagogy_pipeline.py`: a `--dry-run` preview, an i
 
 ```bash
 python3 scripts/self_check.py                    # required files, manifests and versions agree
-.venv/bin/python -B -m unittest discover -s tests # 129 tests
+.venv/bin/python -B -m unittest discover -s tests # the full suite
 .venv/bin/python -B tools/knowledge_registry.py
 .venv/bin/python -B tools/verify_links.py
+.venv/bin/python -B tools/course_audit.py courses/vi-vn-grade-1-math
 ```
 
-Tests use their own temporary corpus and database. `verify_links.py` checks local paths and anchors only; it does not fetch external links or check that a source supports a claim. There is no CI workflow, so run these before you commit. [`docs/implementation-status.md`](docs/implementation-status.md) lists where the evidence for each part lives.
+Tests use their own temporary corpus and database. `verify_links.py` checks local paths, anchors and this repository's own GitHub links; it does not fetch anything or check that a source supports a claim. [CI](.github/workflows/ci.yml) runs the same commands on every pull request, on Python 3.10 and 3.14. [`docs/implementation-status.md`](docs/implementation-status.md) lists where the evidence for each part lives.
 
 ## Use it from an agent
 

@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 COPIED = (".claude-plugin", ".codex-plugin", ".factory-plugin", ".agents", "commands", "prompts", "scripts",
           "skills", "tools", "rehearsal", "courses", "bin", "docs/images/cover.png", "docs/cookbook.md",
@@ -104,6 +106,16 @@ class SelfCheckTests(unittest.TestCase):
                 (self.root / name).write_bytes(content + b"\nRun `python3 ./tools/absent.py`.\n")
                 self.rejects(f"{name} names a missing file: tools/absent.py")
                 (self.root / name).write_bytes(content)
+
+    def test_contributor_guide_lists_every_check_that_ci_runs(self):
+        workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+        guide = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+        commands = [step["run"].removeprefix("python ") for step in workflow["jobs"]["checks"]["steps"]
+                    if step.get("run", "").startswith("python -B ")]
+        self.assertEqual(len(commands), 5)
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertIn(f".venv/bin/python {command}\n", guide)
 
     def test_published_index_for_agents_must_equal_the_one_in_the_repository(self):
         (self.root / "docs/llms.txt").write_text("Old copy\n", encoding="utf-8")
