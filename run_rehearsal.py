@@ -2,6 +2,8 @@
 """Run the local Vietnamese teacher rehearsal without an external model."""
 
 import argparse
+import errno
+import socket
 import sqlite3
 from pathlib import Path
 
@@ -10,6 +12,13 @@ from rehearsal.http_server import create_server
 from rehearsal.store import Store
 
 ROOT = Path(__file__).resolve().parent
+
+
+def port_answers(port):
+    """A listener on 0.0.0.0 or :: does not make a loopback bind fail on macOS, so ask it."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(1)
+        return probe.connect_ex(("127.0.0.1", port)) == 0
 
 
 def main():
@@ -23,11 +32,17 @@ def main():
     if data_dir == ROOT or any(data_dir.is_relative_to(p) for p in ROOT.iterdir()
                                if p.is_dir() and p.name[:2].isdigit()):
         parser.error("Session data must be separate from the content directories")
+    port_busy = (f"Cannot start rehearsal: port {args.port} is already in use on this computer. "
+                 "Stop the program that holds it, or use --port 0 to pick a free port.\n")
+    if args.port and port_answers(args.port):
+        parser.exit(1, port_busy)
     try:
         catalog = Catalog()
         store = Store(data_dir / "rehearsal.sqlite3", catalog)
         server = create_server(store, catalog, ROOT / "rehearsal" / "static", args.port)
     except (ValueError, OSError, sqlite3.Error) as exc:
+        if getattr(exc, "errno", None) == errno.EADDRINUSE:
+            parser.exit(1, port_busy)
         parser.exit(1, f"Cannot start rehearsal: {exc}\n")
     print(f"Agent Teacher: http://127.0.0.1:{server.server_address[1]}", flush=True)
     print("Authored rehearsal; expert review and real-user learning evaluation pending.", flush=True)

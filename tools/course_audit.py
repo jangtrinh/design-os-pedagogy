@@ -2,6 +2,7 @@
 """Read-only audit of a versioned course fixture and its declared answer keys."""
 import argparse
 import json
+import signal
 import sys
 from pathlib import Path
 
@@ -33,4 +34,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    if hasattr(signal, "SIGPIPE"):
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # `| head` ends the report quietly
     raise SystemExit(main())

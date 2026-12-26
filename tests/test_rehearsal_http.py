@@ -1,9 +1,15 @@
 """Real HTTP checks over a temporary session database and actual UI assets."""
 
+import contextlib
 import http.client
+import io
 import json
+import logging
+import socket
+import struct
 import tempfile
 import threading
+import time
 import unittest
 import uuid
 from pathlib import Path
@@ -92,6 +98,53 @@ class RehearsalHttpTests(unittest.TestCase):
         self.assertEqual(self.request("POST", "/api/sessions", raw=b'{}', headers={"Content-Type": "text/plain"})[0], 400)
         self.assertEqual(self.request("POST", "/api/sessions", raw=b'x' * (33*1024))[0], 413)
         self.assertEqual(self.store.list(), [])
+
+    def raw(self, head, body=b"", *, reset=False, half_close=False):
+        """Send exact bytes; reset closes abruptly without reading the reply."""
+        port = self.server.server_address[1]
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as client:
+            client.sendall(head.replace("PORT", str(port)).encode("latin-1") + body)
+            if reset:
+                client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+                return None
+            if half_close:
+                client.shutdown(socket.SHUT_WR)
+            reply = b""
+            while chunk := client.recv(4096):
+                reply += chunk
+        return int(reply.split(b" ", 2)[1])
+
+    def test_unstorable_values_and_malformed_framing_are_client_errors(self):
+        state = self.create()
+        route = f"/api/sessions/{state['id']}/events"
+        event = b'{"type":"probe","choice":"explain","revision":%s,"text":"%s","request_id":"' + str(uuid.uuid4()).encode() + b'"}'
+        post = "POST /api/sessions HTTP/1.1\r\nHost: 127.0.0.1:PORT\r\nContent-Type: application/json\r\n"
+        with self.assertNoLogs(level=logging.ERROR):
+            self.assertEqual(self.request("POST", route, raw=event % (b"1e400", b""))[0], 400)
+            self.assertEqual(self.request("POST", route, raw=event % (b"0", b"\\ud800"))[0], 400)
+            self.assertEqual(self.raw(post + "Content-Length: \xb2\r\n\r\n", b"{}"), 400)
+            self.assertEqual(self.raw(post + f"Content-Length: {'9' * 5000}\r\n\r\n", b"{}"), 413)
+            self.assertEqual(self.raw("GET http://[::1 HTTP/1.1\r\nHost: 127.0.0.1:PORT\r\n\r\n"), 400)
+        self.assertEqual(self.store.get(state["id"]), state)
+
+    def test_body_cut_short_is_not_saved_as_a_complete_request(self):
+        body = json.dumps({"case_id": "fraction-magnitude", "request_id": str(uuid.uuid4())}).encode()
+        head = ("POST /api/sessions HTTP/1.1\r\nHost: 127.0.0.1:PORT\r\nContent-Type: application/json\r\n"
+                f"Content-Length: {len(body) + 40}\r\n\r\n")
+        self.assertEqual(self.raw(head, body, half_close=True), 400)
+        self.assertEqual(self.store.list(), [])
+
+    def test_client_leaving_early_is_quiet_and_does_not_stop_the_server(self):
+        output = io.StringIO()
+        with contextlib.redirect_stderr(output), self.assertNoLogs(level=logging.ERROR):
+            for _ in range(5):
+                self.raw("GET /missing HTTP/1.1\r\nHost: 127.0.0.1:PORT\r\n\r\n", reset=True)
+                self.raw("GET / HTTP/1.1\r\nHost: 127.0.0.1:PORT\r\n\r\n", reset=True)
+                self.raw("POST /api/sessions HTTP/1.1\r\nHost: 127.0.0.1:PORT\r\nContent-Type: application/json\r\n"
+                         "Content-Length: 500\r\n\r\n", b'{"case_id', reset=True)
+            time.sleep(0.5)
+        self.assertEqual(output.getvalue(), "")
+        self.assertEqual(self.request("GET", "/api/status")[0], 200)
 
     def test_http_conflict_preserves_latest_state(self):
         state = self.create()

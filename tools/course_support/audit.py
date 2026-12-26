@@ -7,6 +7,7 @@ from ..knowledge.frontmatter import load_mapping
 from ..pipeline_support.transactions import inside, read_text
 from .math_checks import check_task
 from .structure import check_structure
+from .written_text import check_practice, check_prompt
 
 
 def load_bundle(folder):
@@ -36,6 +37,8 @@ def load_bundle(folder):
 
 def audit_bundle(course, sessions, profile, exams, *, known_sources=None):
     errors, warnings, verified, manual = [], [], [], []
+    written = {"prompts_compared": 0, "prompts_not_compared": [],
+               "practice_answers_compared": 0, "practice_answers_not_compared": []}
     if not all(isinstance(x, dict) for x in (course, profile, exams)) or not isinstance(sessions, list):
         return {"passed": False, "errors": ["BUNDLE_SHAPE: objects and sessions list required"]}
     for field in ("outcomes", "units", "sources", "assessment_events"):
@@ -70,11 +73,24 @@ def audit_bundle(course, sessions, profile, exams, *, known_sources=None):
             tasks.extend((t.get("id"), t) for t in group.get("items", []))
         for name, task in tasks:
             failures, recomputed = check_task(task)
-            errors.extend(f"{name}: {failure}" for failure in failures)
+            contradictions, compared = check_prompt(task)
+            errors.extend(f"{name}: {failure}" for failure in failures + contradictions)
+            if compared:
+                written["prompts_compared"] += 1
+            elif recomputed:
+                written["prompts_not_compared"].append(name)
             if recomputed:
                 verified.append(name)
             elif isinstance(task, dict) and task.get("kind") == "observation":
                 manual.append(name)
+        for session in (s for s in sessions if isinstance(s, dict)):
+            name = f"{session.get('id')}/practice"
+            contradictions, compared = check_practice(session.get("practice"))
+            errors.extend(f"{name}: {failure}" for failure in contradictions)
+            if compared:
+                written["practice_answers_compared"] += 1
+            else:
+                written["practice_answers_not_compared"].append(name)
         events = course.get("assessment_events", [])
         actual_groups = {(g.get("id"), g.get("period")) for g in exams.get("groups", [])}
         declared_groups = {(e.get("id"), e.get("period")) for e in events}
@@ -92,17 +108,19 @@ def audit_bundle(course, sessions, profile, exams, *, known_sources=None):
         errors.append(f"INVALID_SHAPE: {type(exc).__name__}: {exc}")
     errors = sorted(set(errors))
     return {
-        "audit_version": "1.0.0", "passed": not errors,
+        "audit_version": "1.1.0", "passed": not errors,
         "scope": "Structure, declared standards mapping and structured answer keys for the VN Grade 1 fixture",
         "profile": profile.get("profile_id"), "errors": errors, "warnings": warnings,
         "counts": {"sessions": len(sessions), "outcomes": len(course.get("outcomes", [])),
                    "keys_recomputed": len(verified), "observational_tasks": len(manual)},
         "strands": dict(Counter(s.get("strand") for s in sessions if isinstance(s, dict))),
         "mechanically_verified_task_ids": verified, "manual_content_review_task_ids": manual,
+        "written_text": written,
         "teacher_review": "not_run", "learner_pilot": "not_run", "learning_effectiveness": "not_assessed",
         "limits": [
             "A standard tag does not prove that a task adequately elicits that standard.",
             "Prose examples, mathematical meaning, visual clarity and student responses need separate review.",
+            "Written text is compared only where it shows digits or notation; words, teacher models and pictures are not.",
             "Recomputed count/number keys check declared quantities, not photographed physical objects.",
             "Observation rubrics and reading support are checked for explicit fields, not real-world usability.",
             "The 24 requirement IDs are an authored decomposition of the checked curriculum, not official IDs.",

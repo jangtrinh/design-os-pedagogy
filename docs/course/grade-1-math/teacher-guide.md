@@ -4,7 +4,7 @@
 
 Đọc bản đồ yêu cầu trước, sau đó lịch 35 tuần và phiếu từng tiết. Không cần dùng nguyên văn lời cô; cần giữ mục tiêu, đối tượng được đếm/đo, điều kiện đáp ứng và tính đúng của ví dụ. Thay tên, vật dụng, ngôn ngữ hỗ trợ theo lớp thực tế. Mọi tình huống trẻ trả lời trong tài liệu là ví dụ biên soạn, không phải kết quả quan sát.
 
-Khung 105 tiết và 35 phút mỗi tiết dựa trên Chương trình GDPT 2018. Phân phối dưới đây là quyết định biên soạn, chưa phải phân phối của một trường hay bộ SGK. Các yêu cầu cụ thể có tại [requirements.yaml](https://github.com/jangtrinh/design-os-pedagogy/blob/main/courses/vi-vn-grade-1-math/requirements.yaml); nguồn tại các thẻ [chương trình](../../60-evidence/sources/evidence-vn-2018-grade1-mathematics.md), [đánh giá](../../60-evidence/sources/evidence-vn-2020-primary-assessment.md), [SGK](../../60-evidence/sources/evidence-vn-2026-textbook-context.md).
+Khung 105 tiết và 35 phút mỗi tiết dựa trên Chương trình GDPT 2018. Phân phối dưới đây là quyết định biên soạn, chưa phải phân phối của một trường hay bộ SGK. Các yêu cầu cụ thể có tại [requirements.yaml](https://github.com/jangtrinh/design-os-pedagogy/blob/main/courses/vi-vn-grade-1-math/requirements.yaml); nguồn tại các thẻ [chương trình](https://github.com/jangtrinh/design-os-pedagogy/blob/main/60-evidence/sources/evidence-vn-2018-grade1-mathematics.md), [đánh giá](https://github.com/jangtrinh/design-os-pedagogy/blob/main/60-evidence/sources/evidence-vn-2020-primary-assessment.md), [SGK](https://github.com/jangtrinh/design-os-pedagogy/blob/main/60-evidence/sources/evidence-vn-2026-textbook-context.md).
 
 ### Học xong, học sinh được tạo cơ hội làm gì?
 
