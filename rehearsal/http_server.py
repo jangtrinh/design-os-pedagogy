@@ -4,6 +4,7 @@ import json
 import logging
 import re
 import sqlite3
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -67,23 +68,31 @@ def make_handler(store, catalog, static_root):
             if self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding"):
                 raise RehearsalError("Hãy gửi JSON với Content-Length hợp lệ.")
             lengths = self.headers.get_all("Content-Length", [])
-            if len(lengths) != 1 or not lengths[0].isdigit():
+            if len(lengths) != 1 or not (lengths[0].isascii() and lengths[0].isdigit()):
                 raise RehearsalError("Content-Length không hợp lệ.")
-            length = int(lengths[0])
+            length = int(lengths[0]) if len(lengths[0]) <= 12 else MAX_BODY + 1
             if not 0 < length <= MAX_BODY:
                 raise RehearsalError("Yêu cầu vượt quá 32 KB hoặc rỗng.", "body_limit", 413)
             try:
-                body = json.loads(self.rfile.read(length), object_pairs_hook=object_pairs,
+                raw = self.rfile.read(length)
+                if len(raw) != length:
+                    raise ValueError
+                body = json.loads(raw, object_pairs_hook=object_pairs,
                                   parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
                 if not isinstance(body, dict):
                     raise ValueError
+                # 1e400 and unpaired surrogates parse, but cannot be stored or returned.
+                json.dumps(body, ensure_ascii=False, allow_nan=False).encode("utf-8")
                 return body
             except (ValueError, UnicodeError, RecursionError, TimeoutError):
                 raise RehearsalError("Nội dung JSON không hợp lệ.") from None
 
         def dispatch(self):
             self.guard()
-            parsed = urlsplit(self.path)
+            try:
+                parsed = urlsplit(self.path)
+            except ValueError:
+                raise RehearsalError("Địa chỉ yêu cầu không hợp lệ.") from None
             path = unquote(parsed.path)
             if self.command == "GET" and path in ASSETS:
                 name, mime = ASSETS[path]
@@ -129,7 +138,7 @@ def make_handler(store, catalog, static_root):
                 self.reply(error.status, {"error": {"code": error.code, "message": str(error)}})
             except sqlite3.Error:
                 self.reply(503, {"error": {"code": "storage_unavailable", "message": "Chưa lưu được phiên. Bản nháp vẫn được giữ; hãy thử lại."}})
-            except (BrokenPipeError, ConnectionResetError, TimeoutError):
+            except (ConnectionError, TimeoutError):
                 pass
             except Exception:
                 logging.exception("Rehearsal request failed")
@@ -140,7 +149,14 @@ def make_handler(store, catalog, static_root):
     return Handler
 
 
+class RehearsalServer(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        # A closed tab or an aborted fetch also fails while an error reply is being written.
+        if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
+            super().handle_error(request, client_address)
+
+
 def create_server(store, catalog, static_root, port=0):
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(store, catalog, static_root))
-    server.daemon_threads = True
-    return server
+    return RehearsalServer(("127.0.0.1", port), make_handler(store, catalog, static_root))
