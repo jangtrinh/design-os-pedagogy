@@ -1,5 +1,6 @@
 """Verify bounded startup and database preservation using actual child processes."""
 import hashlib
+import socket
 import subprocess
 import sys
 import tempfile
@@ -59,6 +60,31 @@ class StartupBoundaryTests(unittest.TestCase):
             self.assertIn("Cannot start rehearsal", result.stderr)
             self.assertNotIn("Traceback", result.stderr)
             self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(), before)
+
+    def test_port_held_by_another_program_is_refused_before_any_file_is_written(self):
+        for address in ("127.0.0.1", "0.0.0.0"):
+            with self.subTest(address=address), socket.socket() as holder, \
+                    tempfile.TemporaryDirectory() as temporary:
+                holder.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                holder.bind((address, 0))
+                holder.listen()
+                port = holder.getsockname()[1]
+                data = Path(temporary) / "sessions"
+                child = subprocess.Popen(
+                    [sys.executable, "-B", str(ROOT / "run_rehearsal.py"),
+                     "--port", str(port), "--data-dir", str(data)], cwd=ROOT,
+                    text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                try:
+                    output, errors = child.communicate(timeout=6)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+                    child.communicate()
+                    self.fail(f"Started on a port already held by {address}")
+                self.assertEqual(child.returncode, 1)
+                self.assertEqual(output, "")
+                self.assertIn(f"port {port} is already in use", errors)
+                self.assertIn("--port 0", errors)
+                self.assertFalse(data.exists())
 
 
 if __name__ == "__main__":
