@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 COPIED = (".claude-plugin", ".codex-plugin", ".factory-plugin", ".agents", "commands", "prompts", "scripts",
           "skills", "tools", "rehearsal", "courses", "bin", "docs/images/cover.png", "docs/cookbook.md",
-          "README.md", "LICENSE", "PRIVACY.md", "SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md",
+          "docs/llms.txt", "README.md", "README.vi.md", "LICENSE", "PRIVACY.md", "SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md",
           "CHANGELOG.md", "llms.txt", "requirements.txt", "run_rehearsal.py")
 
 
@@ -85,6 +85,29 @@ class SelfCheckTests(unittest.TestCase):
         skill = self.root / "skills/design-os-pedagogy/SKILL.md"
         skill.write_bytes(b"---\r\nname: design-os-pedagogy \r\ndescription: x\r\n---\r\n# Body\r\n")
         self.assertEqual(self.check().returncode, 0, self.check().stderr)
+
+    def test_manifests_that_describe_the_plugin_differently_are_reported(self):
+        self.edit(".factory-plugin/plugin.json", description="Something else.")
+        self.rejects("plugin descriptions differ", ".factory-plugin/plugin.json")
+        self.edit(".factory-plugin/plugin.json", description=json.loads(
+            (self.root / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["description"])
+        self.edit(".claude-plugin/marketplace.json", metadata={"description": "Something else."})
+        self.rejects("plugin descriptions differ", ".claude-plugin/marketplace.json")
+
+    def test_guide_that_names_a_missing_command_is_reported(self):
+        for name in ("CONTRIBUTING.md", "README.md", "README.vi.md", "docs/cookbook.md", "commands/doctor.md",
+                     "prompts/doctor.md", "llms.txt", "skills/design-os-pedagogy/SKILL.md"):
+            with self.subTest(name=name):
+                content = (self.root / name).read_bytes()
+                (self.root / name).write_bytes(content + b"\nRun `python3 tools/absent.py --all`.\n")
+                self.rejects(f"{name} names a missing file: tools/absent.py")
+                (self.root / name).write_bytes(content + b"\nRun `python3 ./tools/absent.py`.\n")
+                self.rejects(f"{name} names a missing file: tools/absent.py")
+                (self.root / name).write_bytes(content)
+
+    def test_published_index_for_agents_must_equal_the_one_in_the_repository(self):
+        (self.root / "docs/llms.txt").write_text("Old copy\n", encoding="utf-8")
+        self.rejects("docs/llms.txt differs from llms.txt")
 
     def test_missing_program_is_reported(self):
         for name in ("run_rehearsal.py", "rehearsal/data/fractions.vi.json", "tools/course_audit.py"):

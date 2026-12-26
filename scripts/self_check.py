@@ -25,8 +25,20 @@ REQUIRED_JSON = (
     ".factory-plugin/marketplace.json",
 )
 
+GUIDES = (
+    "README.md",
+    "README.vi.md",
+    "CONTRIBUTING.md",
+    "llms.txt",
+    "docs/cookbook.md",
+    "commands/doctor.md",
+    "prompts/doctor.md",
+    f"skills/{NAME}/SKILL.md",
+)
+
 REQUIRED_FILES = (
     "README.md",
+    "README.vi.md",
     "LICENSE",
     "PRIVACY.md",
     "SECURITY.md",
@@ -34,6 +46,7 @@ REQUIRED_FILES = (
     "CODE_OF_CONDUCT.md",
     "CHANGELOG.md",
     "llms.txt",
+    "docs/llms.txt",
     "docs/cookbook.md",
     "commands/doctor.md",
     "prompts/doctor.md",
@@ -69,6 +82,34 @@ def plugin_issues(manifests: dict[str, dict]) -> list[str]:
     return issues
 
 
+def description_issues(manifests: dict[str, dict]) -> list[str]:
+    """Every host shows one of these texts, so they must make the same promise."""
+    texts = {}
+    for rel, data in manifests.items():
+        metadata = data.get("metadata")
+        text = data.get("description") or (metadata.get("description") if isinstance(metadata, dict) else None)
+        if text:
+            texts.setdefault(str(text), []).append(rel)
+    if len(texts) < 2:
+        return []
+    return ["plugin descriptions differ: " + " / ".join(", ".join(group) for group in texts.values())]
+
+
+def guide_issues() -> list[str]:
+    """A guide may only name programs that exist, and both copies of the agent index must agree."""
+    issues, texts = [], {}
+    for rel in (*GUIDES, "docs/llms.txt"):
+        path = ROOT / rel
+        texts[rel] = path.read_text(encoding="utf-8") if path.is_file() else ""
+    for rel in GUIDES:
+        for name in sorted(set(re.findall(r"(?<![\w/.-])(?:\./)?((?:[\w-]+/)*[\w-]+\.py)\b", texts[rel]))):
+            if not any((ROOT / folder / name).is_file() for folder in ("", "tools", "scripts")):
+                issues.append(f"{rel} names a missing file: {name}")
+    if texts["docs/llms.txt"] != texts["llms.txt"]:
+        issues.append("docs/llms.txt differs from llms.txt")
+    return issues
+
+
 def skill_issues(path: Path) -> list[str]:
     rel = path.relative_to(ROOT).as_posix()
     header = re.match(r"---\n(.*?)\n---\n\s*\S", path.read_text(encoding="utf-8"), re.DOTALL)
@@ -84,7 +125,7 @@ def skill_issues(path: Path) -> list[str]:
 
 def main() -> int:
     issues: list[str] = []
-    plugins: dict[str, dict] = {}
+    manifests: dict[str, dict] = {}
     for rel in REQUIRED_JSON:
         p = ROOT / rel
         if not p.is_file():
@@ -94,11 +135,13 @@ def main() -> int:
             data = json.loads(p.read_text(encoding="utf-8"))
             if not isinstance(data, dict):
                 issues.append(f"manifest is not a JSON object: {rel}")
-            elif rel in PLUGIN_JSON:
-                plugins[rel] = data
+            else:
+                manifests[rel] = data
         except Exception as exc:
             issues.append(f"invalid JSON in {rel}: {exc}")
-    issues.extend(plugin_issues(plugins))
+    issues.extend(plugin_issues({rel: data for rel, data in manifests.items() if rel in PLUGIN_JSON}))
+    issues.extend(description_issues(manifests))
+    issues.extend(guide_issues())
 
     for rel in REQUIRED_FILES:
         p = ROOT / rel

@@ -118,7 +118,7 @@ The repo ships plugin manifests for Claude Code, Codex, Factory and `.agents`, p
 /plugin install design-os-pedagogy@design-os-pedagogy
 ```
 
-The skill text in `skills/design-os-pedagogy/SKILL.md` still describes a broader tutoring runtime than the code implements. Trust this README and the code over it.
+The [skill](skills/design-os-pedagogy/SKILL.md) tells the agent which file to read and which command to run for each task. Prompts and commands to copy are in the [cookbook](docs/cookbook.md).
 
 ## Limits
 

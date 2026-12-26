@@ -1,6 +1,6 @@
 {
   "name": "design-os-pedagogy",
-  "description": "Evidence-graded pedagogy library, cognitive-load curriculum tree runtime, and interactive mastery assessment engine for AI tutoring agents.",
+  "description": "Agent Teacher: a pedagogy knowledge library with open review status, a local teaching rehearsal on 3 authored fraction cases, and an audited Grade 1 Vietnamese maths course. Python, no model calls.",
   "version": "1.0.0",
   "author": {
     "name": "Jang Trinh",
@@ -11,7 +11,7 @@
   "license": "LicenseRef-PolyForm-Shield-1.0.0",
   "keywords": [
     "pedagogy",
-    "ai-tutor",
+    "teacher-training",
     "curriculum-design",
     "cognitive-load",
     "spaced-repetition",
@@ -20,8 +20,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "DESIGN:OS Agent Teacher",
-    "shortDescription": "Evidence-graded pedagogy library, cognitive-load curriculum tree runtime, and interactive mastery assessment engine for AI tutoring agents.",
-    "longDescription": "Equip AI agents to teach complex technical subjects using Bloom's revised taxonomy, worked-example fading, spaced retrieval, Socratic diagnostic probes, and verifiable learner state machines.",
+    "shortDescription": "Agent Teacher: a pedagogy knowledge library with open review status, a local teaching rehearsal on 3 authored fraction cases, and an audited Grade 1 Vietnamese maths course. Python, no model calls.",
+    "longDescription": "Look up teaching methods together with their review status, draft a course from the authoring prompt and blueprint, rehearse a fraction lesson on your own computer, and audit the Grade 1 maths course. Most library records are still unreviewed, and the tutor runtime is a specification, not code.",
     "developerName": "DESIGN:OS",
     "category": "Developer Tools",
     "capabilities": [
@@ -31,9 +31,9 @@
     "websiteURL": "https://jangtrinh.github.io/design-os-pedagogy/",
     "privacyPolicyURL": "https://github.com/jangtrinh/design-os-pedagogy/blob/main/PRIVACY.md",
     "defaultPrompt": [
-      "Design a 5-stage mastery curriculum tree for distributed consensus (Raft) with prerequisite DAGs and diagnostic transfer questions.",
-      "Turn this codebase walkthrough into a worked-example fading sequence with interactive check-for-understanding probes.",
-      "Audit our onboarding tutorial for cognitive load violations, missing prerequisite links, and passive wall-of-text explanations."
+      "Find what this library says about worked examples in primary school, and tell me which of those records are still unreviewed.",
+      "Draft a six-week fractions unit with the course design prompt and blueprint, and list what an expert still has to check.",
+      "Audit the Grade 1 maths course and explain what the audit does not check."
     ],
     "brandColor": "#202020",
     "logo": "./docs/images/cover.png"

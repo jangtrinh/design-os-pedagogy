@@ -1,6 +1,6 @@
 {
   "name": "design-os-pedagogy",
-  "description": "Evidence-graded pedagogy library, cognitive-load curriculum tree runtime, and interactive mastery assessment engine for AI tutoring agents.",
+  "description": "Agent Teacher: a pedagogy knowledge library with open review status, a local teaching rehearsal on 3 authored fraction cases, and an audited Grade 1 Vietnamese maths course. Python, no model calls.",
   "version": "1.0.0",
   "author": {
     "name": "Jang Trinh",
@@ -11,7 +11,7 @@
   "license": "LicenseRef-PolyForm-Shield-1.0.0",
   "keywords": [
     "pedagogy",
-    "ai-tutor",
+    "teacher-training",
     "curriculum-design",
     "cognitive-load",
     "spaced-repetition",
