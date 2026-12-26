@@ -1,5 +1,6 @@
 """The offline self-check must fail on a damaged installation, not only on a missing README."""
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -116,6 +117,12 @@ class SelfCheckTests(unittest.TestCase):
         for command in commands:
             with self.subTest(command=command):
                 self.assertIn(f".venv/bin/python {command}\n", guide)
+
+    def test_vietnamese_readme_states_every_number_of_the_english_one(self):
+        english, vietnamese = (set(re.findall(r"(?<![\w.])\d[\d.]*\d", re.sub(
+            r"\]\([^)]*\)|<[^>]*>", "", (ROOT / name).read_text(encoding="utf-8")))) for name in ("README.md", "README.vi.md"))
+        self.assertGreater(len(english), 10)
+        self.assertEqual(english - vietnamese, set())
 
     def test_published_index_for_agents_must_equal_the_one_in_the_repository(self):
         (self.root / "docs/llms.txt").write_text("Old copy\n", encoding="utf-8")
