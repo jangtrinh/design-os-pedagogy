@@ -33,7 +33,7 @@ Most library records are still unreviewed and none has had expert review. The re
 - [design-os-apple](https://jangtrinh.github.io/design-os-apple/): Apple Design OS — Native SwiftUI 6.2 component system for iOS, iPadOS & macOS
 - [design-os-pedagogy](https://jangtrinh.github.io/design-os-pedagogy/): Agent Teacher — Pedagogy library with open review status, teaching rehearsal and an audited Grade 1 maths course
 - [design-os-origami](https://jangtrinh.github.io/design-os-origami/): Origami CAD — Parametric packaging dielines, spot-color PDFs & 3D fold previews
-- [design-os-voice-ux](https://jangtrinh.github.io/design-os-voice-ux/): Voice UX & AI Agent Architecture — Full-duplex barge-in FSMs & sub-500ms voice specs
-- [design-os-code2flow](https://jangtrinh.github.io/design-os-code2flow/): Code2Flow — Local-first codebase-to-user-flow audit CLI across 7 UI frameworks
-- [design-os-generative-ui](https://jangtrinh.github.io/design-os-generative-ui/): Generative UI — Streaming interactive visual runtime with morphdom & WebGL
+- [design-os-voice-ux](https://jangtrinh.github.io/design-os-voice-ux/): Voice UX & AI Agent Architecture — Handbook and audit rubric for real-time voice AI agents
+- [design-os-code2flow](https://jangtrinh.github.io/design-os-code2flow/): Code2Flow — Local CLI that maps Next.js, React Router and static HTML code as user flows
+- [design-os-generative-ui](https://jangtrinh.github.io/design-os-generative-ui/): Generative UI — React library that builds screens from your approved components
 
