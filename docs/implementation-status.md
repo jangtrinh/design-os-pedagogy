@@ -2,17 +2,17 @@
 
 ## Executed course exercise, 17 September 2026
 
-The [Vietnamese Grade 1 mathematics course](../courses/vi-vn-grade-1-math/README.md) now provides an actual 35-week/105-period authoring fixture, an independent 24-requirement map, per-period tasks/keys, eight detailed teaching examples and two sample assessments. The bounded audit recomputed 111 declared keys and identified 14 observational tasks for separate review. Twenty new tests plus the existing suite passed: 98 total. The registry contains 98 records and 350 resolved references, with no errors and 62 retained legacy warnings.
+The [Vietnamese Grade 1 mathematics course](https://github.com/jangtrinh/design-os-pedagogy/blob/main/courses/vi-vn-grade-1-math/README.md) now provides an actual 35-week/105-period authoring fixture, an independent 24-requirement map, per-period tasks/keys, eight detailed teaching examples and two sample assessments. The bounded audit recomputed 111 declared keys and identified 14 observational tasks for separate review. Twenty new tests plus the existing suite passed: 98 total. The registry contains 98 records and 350 resolved references, with no errors and 62 retained legacy warnings.
 
-The [evaluation](../courses/vi-vn-grade-1-math/workflow-evaluation.md) separates these checks from subject/teacher review, textbook-page alignment, classroom timing and learner effectiveness, which remain unverified. The [course audit documentation](course-audit.md) records the executable scope and limitations. The older implementation snapshots below retain their original dates and counts.
+The [evaluation](https://github.com/jangtrinh/design-os-pedagogy/blob/main/courses/vi-vn-grade-1-math/workflow-evaluation.md) separates these checks from subject/teacher review, textbook-page alignment, classroom timing and learner effectiveness, which remain unverified. The [course audit documentation](course-audit.md) records the executable scope and limitations. The older implementation snapshots below retain their original dates and counts.
 
-Updated 17 September 2026. Current knowledge plan: [course-design foundation](../plans/20260917-knowledge-course-design/plan.md). The publication/rehearsal implementation record from 16 September is retained below.
+Updated 17 September 2026. Current knowledge plan: [course-design foundation](https://github.com/jangtrinh/design-os-pedagogy/blob/main/plans/20260917-knowledge-course-design/plan.md). The publication/rehearsal implementation record from 16 September is retained below.
 
 ## Knowledge update, 17 September 2026
 
-The latest [completion report](../plans/20260917-knowledge-course-design/completion.md) records 78 passing software tests, 94 knowledge records, 346 resolved references and zero registry errors. Five source cards and three course/research records were added; seven existing records were repaired with original IDs retained. There are still 62 legacy records, seven unclassified records and no records marked independently reviewed.
+The latest [completion report](https://github.com/jangtrinh/design-os-pedagogy/blob/main/plans/20260917-knowledge-course-design/completion.md) records 78 passing software tests, 94 knowledge records, 346 resolved references and zero registry errors. Five source cards and three course/research records were added; seven existing records were repaired with original IDs retained. There are still 62 legacy records, seven unclassified records and no records marked independently reviewed.
 
-The [course-design prompt](../90-agent-runtime/prompts/course-design-assistant.md), [blueprint](templates/course-blueprint.yaml), [coverage command](../tools/knowledge_coverage.py) and [knowledge roadmap](knowledge-roadmap.md) are available. Course acceptance scenarios are authored review specifications. No general course runtime, cross-model benchmark, expert appraisal or learner pilot was completed in this update.
+The [course-design prompt](https://github.com/jangtrinh/design-os-pedagogy/blob/main/90-agent-runtime/prompts/course-design-assistant.md), [blueprint](templates/course-blueprint.yaml), [coverage command](https://github.com/jangtrinh/design-os-pedagogy/blob/main/tools/knowledge_coverage.py) and [knowledge roadmap](knowledge-roadmap.md) are available. Course acceptance scenarios are authored review specifications. No general course runtime, cross-model benchmark, expert appraisal or learner pilot was completed in this update.
 
 ## Prior implementation scope
 
