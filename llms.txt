@@ -1,22 +1,25 @@
 # Agent Teacher (design-os-pedagogy)
 
-> Evidence-graded pedagogy knowledge library (stages S0–S7, evidence tiers), local teacher rehearsal on authored fraction cases, and draft publication pipeline. Built with Python, zero model calls.
+> A pedagogy knowledge library with open review status, a local teaching rehearsal on 3 authored fraction cases, and an audited Grade 1 Vietnamese maths course. Python, no model calls.
 
-Agent Teacher is an educational engineering project that develops course designs and publication pipelines validated against executable audits before application. Its first worked artifact is a Grade 1 Vietnamese mathematics course covering 35 weeks and 105 period sheets.
+Most library records are still unreviewed and none has had expert review. The rehearsal has not been piloted with real teachers. The Grade 1 course covers 35 weeks and 105 periods; it is a draft for teacher review and has not been taught.
 
 ## Documentation
 
-- [Course Overview](https://jangtrinh.github.io/design-os-pedagogy/): Landing page with core course proposition, evidence tiers, and trial materials.
-- [Fraction Pilot](https://jangtrinh.github.io/design-os-pedagogy/fraction-pilot.html): Vietnamese fraction rehearsal pilot and classroom trial specification.
-- [Course Audit](https://jangtrinh.github.io/design-os-pedagogy/course-audit.html): Verification gates and compliance checks for course structure.
-- [Rehearsal Contract](https://jangtrinh.github.io/design-os-pedagogy/rehearsal-contract.html): Pedagogical knowledge contracts and rehearsal constraints.
+- [Overview](https://jangtrinh.github.io/design-os-pedagogy/): What the project contains and where to start.
+- [Fraction Pilot](https://jangtrinh.github.io/design-os-pedagogy/fraction-pilot.html): Review of the fraction cases and the plan for a pilot that has not run yet.
+- [Course Audit](https://jangtrinh.github.io/design-os-pedagogy/course-audit.html): What the Grade 1 course audit recomputes and what it leaves to a person.
+- [Rehearsal Contract](https://jangtrinh.github.io/design-os-pedagogy/rehearsal-contract.html): Behaviour, storage and HTTP contract of the rehearsal app.
+- [Publication](https://jangtrinh.github.io/design-os-pedagogy/publication.html): How a draft record is imported, reviewed and applied.
+- [Cookbook](https://jangtrinh.github.io/design-os-pedagogy/cookbook.html): Prompts and commands to copy.
 - [GitHub Repository](https://github.com/jangtrinh/design-os-pedagogy): Complete source code and test suite.
 
 ## Technical Architecture
 
 - **Language**: Python 3.10+
-- **Model Invocations**: None (deterministic rule-based knowledge verification).
-- **Core Modules**: S0–S7 curriculum stage verifier, fraction pilot generator, and markdown-to-print publication engine.
+- **Model calls**: None. The publication pipeline can run a provider program only when you name one.
+- **Programs**: `run_rehearsal.py`, `tools/knowledge_registry.py`, `tools/knowledge_coverage.py`, `tools/course_audit.py`, `tools/render_course.py`, `tools/pedagogy_pipeline.py`, `tools/verify_links.py`.
+- **Specification only**: the tutor runtime in `90-agent-runtime`.
 
 ## DESIGN:OS Ecosystem
 
@@ -28,7 +31,7 @@ Agent Teacher is an educational engineering project that develops course designs
 - [design-os-drone-showcase](https://jangtrinh.github.io/design-os-drone-showcase/): OPAH ONE — 249g indoor drone showcase with scroll-scrub kinematics
 - [design-os-github-page](https://jangtrinh.github.io/design-os-github-page/): GitHub Pages Engine — 9-tier zero-dependency scaffolder with SEO, AEO & GEO
 - [design-os-apple](https://jangtrinh.github.io/design-os-apple/): Apple Design OS — Native SwiftUI 6.2 component system for iOS, iPadOS & macOS
-- [design-os-pedagogy](https://jangtrinh.github.io/design-os-pedagogy/): Agent Teacher — Evidence-graded pedagogy library and curriculum tree runtime
+- [design-os-pedagogy](https://jangtrinh.github.io/design-os-pedagogy/): Agent Teacher — Pedagogy library with open review status, teaching rehearsal and an audited Grade 1 maths course
 - [design-os-origami](https://jangtrinh.github.io/design-os-origami/): Origami CAD — Parametric packaging dielines, spot-color PDFs & 3D fold previews
 - [design-os-voice-ux](https://jangtrinh.github.io/design-os-voice-ux/): Voice UX & AI Agent Architecture — Full-duplex barge-in FSMs & sub-500ms voice specs
 - [design-os-code2flow](https://jangtrinh.github.io/design-os-code2flow/): Code2Flow — Local-first codebase-to-user-flow audit CLI across 7 UI frameworks

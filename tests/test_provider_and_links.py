@@ -100,6 +100,58 @@ class LinkTests(CorpusFixture, unittest.TestCase):
         self.document('```md\n[Example](file:///example/missing.md)\n```\n')
         self.assertEqual(audit(self.root)["errors"], [])
 
+    def site(self, text):
+        docs = self.root / "docs"
+        docs.mkdir(exist_ok=True)
+        (docs / "_config.yml").write_text("title: Site\nrepository: owner/project\n", encoding="utf-8")
+        (docs / "inside.md").write_text("# Inside\n", encoding="utf-8")
+        (docs / "page.md").write_text(text, encoding="utf-8")
+        return [e for e in audit(self.root)["errors"] if e.startswith("docs/page.md:")]
+
+    def test_published_page_cannot_link_to_a_file_outside_the_site(self):
+        self.assertEqual(self.site("[Inside](inside.md#inside) and [top](#a)\n\n# A\n"), [])
+        for text in ("[Readme](../README.md)\n", '<a href="../README.md">Readme</a>\n', "[[../README.md]]\n",
+                     "[Readme](/README.md)\n"):
+            with self.subTest(text=text):
+                errors = self.site(text)
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("https://github.com/owner/project/blob/main/README.md", errors[0])
+
+    def test_address_that_names_the_docs_folder_does_not_exist_on_the_site(self):
+        (self.root / "docs/sub").mkdir(parents=True)
+        for name, link in (("docs/page.md", "/docs/inside.md"), ("docs/page.md", "../docs/inside.md"),
+                           ("docs/sub/page.md", "../../docs/inside.md")):
+            with self.subTest(link=link):
+                (self.root / "docs/sub/page.md").write_text("[Inside](../inside.md)\n", encoding="utf-8")
+                self.assertEqual(self.site("[Inside](sub/../inside.md)\n"), [])
+                (self.root / name).write_text(f"[Inside]({link})\n", encoding="utf-8")
+                errors = audit(self.root)["errors"]
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn(f"{name}:1: leaves the published site: {link}", errors[0])
+
+    def test_address_of_this_repository_is_recognised_in_any_letter_case(self):
+        errors = self.site("[Absent](https://GitHub.com/Owner/Project/blob/main/absent.md)\n")
+        self.assertIn("missing local target", str(errors))
+
+    def test_repository_without_a_site_keeps_ordinary_relative_links(self):
+        docs = self.root / "docs"
+        docs.mkdir()
+        (docs / "page.md").write_text("[Readme](../README.md)\n", encoding="utf-8")
+        self.assertEqual(audit(self.root)["errors"], [])
+
+    def test_links_to_this_repository_on_github_are_checked_against_local_files(self):
+        here = "https://github.com/owner/project/blob/main/"
+        for good in (here + "README.md", here + "docs/inside.md#inside", here + "docs/inside.md#L1",
+                     here + "docs/inside.md#L1-L2", here + "docs/inside.md#L1C1-L1C5",
+                     "https://github.com/owner/project/tree/main/docs", "https://github.com/owner/project",
+                     "https://github.com/owner/project/blob/v1/gone.md", "https://github.com/other/project/blob/main/gone.md"):
+            with self.subTest(good=good):
+                self.assertEqual(self.site(f"[Link]({good})\n"), [])
+        for bad in (here + "gone.md", here + "docs/inside.md#gone", here + "../outside.md",
+                    "https://github.com/owner/project/tree/main/gone"):
+            with self.subTest(bad=bad):
+                self.assertEqual(len(self.site(f"[Link]({bad})\n")), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

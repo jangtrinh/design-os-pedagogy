@@ -40,7 +40,8 @@ class KnowledgeCoverageTests(unittest.TestCase):
 
     def test_empty_corpus_retains_zero_rows_and_no_readiness_claim(self):
         report = coverage_report(self.root)
-        self.assertEqual(report["errors"], [])
+        self.assertEqual(len(report["errors"]), 1)
+        self.assertIn("no records found", report["errors"][0])
         self.assertEqual(report["selected"]["records"], 0)
         self.assertEqual(len(report["tagged_coverage"]["stage"]), 8)
         self.assertTrue(all(r["records"] == 0 for r in report["tagged_coverage"]["stage"]))

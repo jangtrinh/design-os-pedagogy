@@ -120,6 +120,85 @@ class CourseAuditTests(unittest.TestCase):
         self.rejects("ASSESSMENT_BEFORE_PRACTICE")
         self.rejects("EXAM_POINTS")
 
+    def test_exam_has_ten_questions_worth_one_point_each(self):
+        items = self.exams["groups"][0]["items"]
+        for first, second in ((0, 2), (2, 0)):
+            with self.subTest(points=(first, second)):
+                items[0]["points"], items[1]["points"] = first, second
+                self.rejects("EXAM_POINTS")
+        items[0]["points"] = items[1]["points"] = 1
+        extra = items.pop()
+        self.rejects("EXAM_POINTS")
+        items.extend([extra, dict(extra, id="extra")])
+        self.rejects("EXAM_POINTS")
+
+    def test_question_with_a_computable_key_cannot_be_left_to_observation(self):
+        items = self.exams["groups"][1]["items"]
+        for index, item in enumerate(items):
+            with self.subTest(id=item["id"]):
+                items[index] = dict(item, kind="observation", answer="Theo cô.")
+                self.rejects(f"{item['id']}: OBSERVATION_KEY")
+                items[index] = item
+        plain = {k: v for k, v in items[0].items() if k != "value"}
+        for answer in ("69", "69.", "69\n", " 3, 13, 30 ", "<", "8 quả", "8 que tính.", "15 cm", "15cm"):
+            with self.subTest(answer=answer):
+                items[0] = dict(plain, kind="observation", answer=answer)
+                self.rejects("CN-01: OBSERVATION_KEY")
+        for answer in ("C", "2 bạn đều đếm đúng."):
+            items[0] = dict(plain, kind="observation", answer=answer)
+            self.assertEqual(self.report()["errors"], [])
+
+    def test_printed_sum_or_comparison_must_use_the_kind_that_recomputes_it(self):
+        task = self.sessions[19]["exit_task"]
+        kept = {k: v for k, v in task.items() if k not in ("operands", "operators")}
+        for prompt in ("Tính: 3 + 1.", "Tính nhẩm: 9 - 2 + 1.", "Điền dấu: 7 ... 9.", "3 + 1 = ?", "3 + 1 = ...",
+                       "3 + 1 = □", "3 + … = 4", "... - 1 = 3", "Điền dấu: 7 □ 9.", "4 = 3 + ?", "? = 3 + 1",
+                       "Tính: 3 + 1 =", "3 + 1 = [ ]", "9-2 = ?", "Điền dấu: 7 ○ 9.", "7□9", "7 ( ) 9", "7...9", "7 ⬜ 9",
+                       "Điền dấu, 7 ... 9.", "3 + 1 = mấy?"):
+            for changes in ({"kind": "observation", "answer": "Kết quả là năm."},
+                            {"kind": "number", "value": 5, "answer": 5}, {"kind": "count", "value": 5, "answer": 5}):
+                with self.subTest(prompt=prompt, kind=changes["kind"]):
+                    self.sessions[19]["exit_task"] = dict(kept, prompt=prompt, **changes)
+                    self.rejects("L020: PROMPT_KIND")
+        for key in ({"kind": "place", "value": 15, "answer": [1, 5]},
+                    {"kind": "order", "values": [9, 2], "answer": [2, 9]},
+                    {"kind": "compare", "values": [3, 1], "answer": ">"},
+                    {"kind": "clock", "hour": 5, "minute": 0, "answer": 5},
+                    {"kind": "calendar", "date": "2026-12-26", "answer": {"weekday": 5, "day": 26}},
+                    {"kind": "measurement", "positions_cm": [1, 6], "unit": "cm", "answer": 5}):
+            for prompt in ("Tính: 3 + 1.", "3 + 1 = ?", "Điền dấu: 7 ... 9."):
+                if key["kind"] == "compare" and "..." in prompt:
+                    continue  # The kind that recomputes it.
+                with self.subTest(kind=key["kind"], prompt=prompt):
+                    self.sessions[19]["exit_task"] = dict(kept, prompt=prompt, **key)
+                    errors = self.report()["errors"]
+                    self.assertEqual(len(errors), 1, errors)
+                    self.assertIn("L020: PROMPT_KIND", errors[0])
+        self.sessions[19]["exit_task"] = dict(kept, prompt="Điền dấu: 7 ... 2.", kind="arithmetic",
+                                              operands=[7, 2], operators=["+"], answer=9)
+        self.rejects("L020: PROMPT_KIND")
+        self.sessions[19]["exit_task"] = dict(kept, prompt="Điền dấu: 3 + 1 ... 5.", kind="compare",
+                                              values=[4, 5], answer="<")
+        self.assertEqual(self.report()["errors"], [])
+        for prompt, operands, operators, result in (
+                ("Điền + hoặc -: 3 ... 1 = 2.", [3, 1], ["-"], 2), ("Điền + hoặc -: 4 = 3 ... 1.", [3, 1], ["+"], 4),
+                ("Điền + hoặc -: 5 ... 2 + 1 = 8.", [5, 2, 1], ["+", "+"], 8),
+                ("Điền + hoặc -: 8 = 5 + 2 ... 1.", [5, 2, 1], ["+", "+"], 8)):
+            with self.subTest(prompt=prompt):
+                self.sessions[19]["exit_task"] = dict(kept, prompt=prompt, kind="arithmetic",
+                                                      operands=operands, operators=operators, answer=result)
+                self.assertNotIn("PROMPT_KIND", str(self.report()["errors"]))
+                self.sessions[19]["exit_task"] = dict(kept, prompt=prompt, kind="compare", values=[3, 1], answer=">")
+                self.rejects("L020: PROMPT_KIND")
+        for prompt in ("Bạn viết 6 + 3 = 8. Chỉ chỗ sai.", "Tìm hình trong bài 1-2.", "Đếm tiếp: 0, 1, ..., 3.",
+                       "Số nào lớn hơn 5? 3 hay 7?", "Viết tiếp: 0, 1, ...", "Viết số: 15 = ... chục và ... đơn vị.",
+                       "Bạn sai ở đâu? – 2 bạn trả lời khác nhau.", "Đếm từ 1...10.", "Đếm tiếp: 1, 2, 3... 10.",
+                       "Từ 1 ... 10 có mấy số?", "Đếm: 1,2,3...10.", "Viết tiếp: 1 2 3 ... 10",
+                       "Đếm tiếp: 1; 2; 3 ... 10.", "Từ 1 – 10 có mấy số?", "Bạn viết 6 + 3 = tám. Chỉ chỗ sai."):
+            with self.subTest(prompt=prompt):
+                self.sessions[19]["exit_task"] = dict(kept, prompt=prompt, kind="observation", answer="Chỉ đúng chỗ.")
+                self.assertEqual(self.report()["errors"], [])
+
     def test_missing_source_and_fabricated_effectiveness_fail(self):
         self.course["sources"][0]["locator"] = ""
         self.course["review"]["learning_effectiveness"] = "proven"

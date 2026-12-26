@@ -1,5 +1,8 @@
 """Recompute declared keys for the Vietnamese Grade 1 audit profile."""
+import re
 from datetime import date
+
+KEY_FIELDS = ("operands", "operators", "value", "values", "positions_cm", "hour", "date")
 
 
 def _integer(value, lower=0, upper=100):
@@ -28,6 +31,9 @@ def check_task(task):
     if kind == "observation":
         if not isinstance(answer, str) or not answer.strip():
             errors.append("OBSERVATION_CRITERION: required")
+        elif (any(field in task for field in KEY_FIELDS)
+              or re.fullmatch(r"[<>=]|\d+(?:\s*[,;]\s*\d+)*(?:\s*[^\W\d]+(?:\s+[^\W\d]+)?)?", answer.strip(" .\r\n\t"))):
+            errors.append("OBSERVATION_KEY: this answer can be recomputed; use the kind that does it")
         return errors, False
     if kind == "arithmetic":
         values, operators = task.get("operands"), task.get("operators")

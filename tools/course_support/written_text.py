@@ -16,6 +16,12 @@ WRITTEN = re.compile(rf"{START}{EXPRESSION}(?!\d|\s*[+-]\s*(?:\d|\.\.\.|…))")
 UNSOLVED = re.compile(rf"(?<![=<>])(?<![=<>]\s){WRITTEN.pattern}(?!\s*[=<>])")
 UNCLEAR_HYPHEN = re.compile(r"\d+(?:\s*-\s*\d+)+")
 BLANK = re.compile(rf"{START}(\d+)\s*(?:\.{{3}}|…)\s*(\d+)(?!\d|\s*[+-]\s*\d)")
+# Where the pupil writes: 5 + 3 = ?, 5 + ... = 8, 7 □ 9. A list (1 2 3 ... 10) or a range (từ 1 ... 10) is not a gap.
+RANGE = re.compile(r"[Tt]ừ\s+\d+\s*(?:-|\.{2,}|…)\s*\d+(?!\d|\s*[=+-])")
+GAP = r"mấy|bao nhiêu|\.{2,}|…|_+|[□○◯▢⬜]|\(\s*\)|\[\s*\]"
+TERMS = rf"(?:\d+|\?|{GAP})(?:\s*[+-]\s*(?:\d+|\?|{GAP}))*"
+EQUATION = re.compile(rf"{TERMS}\s*=[ \t]*(?:{TERMS}|(?![ \t]*\w))")  # 6 + 3 = tám is answered.
+COMPARISON = re.compile(rf"(?<!\d)(?<!\d[,;])(?<!\d\s)(?<!\d[,;]\s)\d+(?:\s*(?:{GAP})\s*|\s+\?\s+)\d+")
 SERIES = re.compile(r"\d+(?:\s*,\s*\d+)+")
 MINUS = str.maketrans("−–", "--")
 
@@ -89,12 +95,35 @@ def _shown(task, prompt):
     return (shown, declared, shown == declared) if shown else None
 
 
+def _is_open_sum(equation):
+    left, right = equation.split("=")
+    return bool(re.search(r"[+-]", equation) and (not right.strip() or re.search(rf"\?|{GAP}", equation)))
+
+
+def _is_wrong_kind(kind, prompt):
+    """True when the prompt prints a sum or a comparison and this kind of question recomputes something else."""
+    prompt = RANGE.sub("", prompt)
+    compare = COMPARISON.search(prompt)
+    solve = UNSOLVED.search(prompt) or any(_is_open_sum(equation) for equation in EQUATION.findall(prompt))
+    # 3 ... 1 = 2 asks for + or -, not for a comparison.
+    sign = compare and (re.match(r"(?:\s*[+-]\s*\d+)*\s*=", prompt[compare.end():])
+                        or re.search(r"=\s*(?:\d+\s*[+-]\s*)*$", prompt[:compare.start()]))
+    if kind == "arithmetic":
+        return bool(compare and not sign)
+    if kind == "compare":
+        return bool(sign or solve and not compare)
+    return bool(solve or compare)
+
+
 def check_prompt(task):
     """Return errors and whether the prompt shows something the key can be compared with."""
     if not isinstance(task, dict) or not isinstance(task.get("prompt"), str):
         return [], False
-    errors = []
-    pair = _shown(task, task["prompt"].translate(MINUS))
+    errors, prompt = [], task["prompt"].translate(MINUS)
+    kind = task.get("kind")
+    if _is_wrong_kind(kind, prompt):
+        errors.append(f"PROMPT_KIND: the prompt shows a sum or a comparison, which {kind} does not recompute")
+    pair = _shown(task, prompt)
     if pair and not pair[2]:
         errors.append(f"PROMPT_KEY: prompt shows {pair[0]}; key uses {pair[1]}")
     criterion, answer = task.get("criterion"), task.get("answer")

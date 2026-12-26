@@ -71,7 +71,7 @@ You play the teacher. A simulated Grade 6 student gives an answer, and you choos
 <sub>design:os by Jang</sub>
 
 - The student lines and the coaching feedback follow authored branches. Your free text is saved but not graded.
-- Sessions are stored in SQLite (`.data/rehearsal.sqlite3`, or a folder you pass with `--data-dir`). They keep revisions, handle duplicate submits, and can be reopened, replayed and exported as Markdown or JSON. The list shows the latest 100 sessions.
+- Sessions are stored in SQLite (`.data/rehearsal.sqlite3`, or a folder you pass with `--data-dir`; inside this repository only `.data` is accepted). They keep revisions, handle duplicate submits, and can be reopened, replayed and exported as Markdown or JSON. The list shows the latest 100 sessions.
 - Each session records the version and fingerprint of the case pack. If the pack changes, older sessions can still be read and exported but not continued.
 - It is a local, single-user service, not a hosted multi-account system. It does not certify teaching skill.
 
@@ -102,12 +102,13 @@ New modules go through `tools/pedagogy_pipeline.py`: a `--dry-run` preview, an i
 
 ```bash
 python3 scripts/self_check.py                    # required files, manifests and versions agree
-.venv/bin/python -B -m unittest discover -s tests # 129 tests
+.venv/bin/python -B -m unittest discover -s tests # the full suite
 .venv/bin/python -B tools/knowledge_registry.py
 .venv/bin/python -B tools/verify_links.py
+.venv/bin/python -B tools/course_audit.py courses/vi-vn-grade-1-math
 ```
 
-Tests use their own temporary corpus and database. `verify_links.py` checks local paths and anchors only; it does not fetch external links or check that a source supports a claim. There is no CI workflow, so run these before you commit. [`docs/implementation-status.md`](docs/implementation-status.md) lists where the evidence for each part lives.
+Tests use their own temporary corpus and database. `verify_links.py` checks local paths, anchors and this repository's own GitHub links; it does not fetch anything or check that a source supports a claim. [CI](.github/workflows/ci.yml) runs the same commands on every pull request, on Python 3.10 and 3.14. [`docs/implementation-status.md`](docs/implementation-status.md) lists where the evidence for each part lives.
 
 ## Use it from an agent
 
@@ -118,7 +119,7 @@ The repo ships plugin manifests for Claude Code, Codex, Factory and `.agents`, p
 /plugin install design-os-pedagogy@design-os-pedagogy
 ```
 
-The skill text in `skills/design-os-pedagogy/SKILL.md` still describes a broader tutoring runtime than the code implements. Trust this README and the code over it.
+The [skill](skills/design-os-pedagogy/SKILL.md) tells the agent which file to read and which command to run for each task. Prompts and commands to copy are in the [cookbook](docs/cookbook.md).
 
 ## Limits
 

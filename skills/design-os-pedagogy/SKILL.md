@@ -1,40 +1,43 @@
 ---
 name: design-os-pedagogy
-description: "Use when working with DESIGN:OS Agent Teacher — Evidence-graded pedagogy library, cognitive-load curriculum tree runtime, and interactive mastery assessment engine for AI tutoring agents."
+description: "Use when looking up teaching methods or evidence by school stage, drafting a course or lesson, checking the Grade 1 Vietnamese maths course, running the local fraction teaching rehearsal, or adding a record to the DESIGN:OS Agent Teacher library."
 ---
 
 # DESIGN:OS Agent Teacher (`design-os-pedagogy`)
 
-Equip AI agents to teach complex technical subjects using Bloom's revised taxonomy, worked-example fading, spaced retrieval, Socratic diagnostic probes, and verifiable learner state machines.
+Three things in one Python repository: a pedagogy knowledge library where every record carries its review status, a local app for rehearsing one teaching move on three authored fraction cases, and a Grade 1 Vietnamese maths course with an executable audit. Nothing in it calls a language model.
 
-## When to Use
+Paths below start at the repository root, two folders above this file.
 
-Activate this skill when the user asks to:
-- `"Design a 5-stage mastery curriculum tree for distributed consensus (Raft) with prerequisite DAGs and diagnostic transfer questions."`
-- `"Turn this codebase walkthrough into a worked-example fading sequence with interactive check-for-understanding probes."`
-- `"Audit our onboarding tutorial for cognitive load violations, missing prerequisite links, and passive wall-of-text explanations."`
+## When to use
 
-## Progressive Disclosure Routing (`What loads when`)
+- "Find what the library says about worked examples in primary school, and which records are still unreviewed."
+- "Draft a six-week fractions unit with the course design prompt and blueprint."
+- "Audit the Grade 1 maths course and explain what the audit does not check."
+- "Add this teaching routine to the library as an unreviewed draft."
 
-1. **Always Loaded**: `skills/design-os-pedagogy/SKILL.md` (this router — keeps context lean).
-2. **On Demand — Prompt Recipes**: Load `docs/cookbook.md` when selecting multi-step workflows or copy-paste prompt templates.
-3. **On Demand — Diagnostics**: Load `commands/doctor.md` or run `python3 scripts/self_check.py` when verifying installation or troubleshooting.
-4. **On Demand — Ecosystem Discovery**: Load `llms.txt` when cross-referencing companion `DESIGN:OS` engines.
+## What to load when
 
-## Core Execution Workflow
+| Task | Read | Run |
+| :--- | :--- | :--- |
+| Look something up | `00-navigation/MOC-Master.md`, then the records it links to | `tools/knowledge_coverage.py --stage S2` |
+| Draft a course | `90-agent-runtime/prompts/course-design-assistant.md` and `docs/templates/course-blueprint.yaml` | Nothing. The blueprint has no validator |
+| Check the Grade 1 course | `docs/course-audit.md` | `tools/course_audit.py courses/vi-vn-grade-1-math` |
+| Rehearse a teaching move | `docs/rehearsal-contract.md` | `run_rehearsal.py --port 0` |
+| Add a record | `docs/publication.md` and `00-system/pedagogical-authoring-spec.md` | `tools/pedagogy_pipeline.py "TOPIC" --stage S2 --archetype methods --dry-run` |
+| Copy a ready prompt or command | `docs/cookbook.md` | |
 
-1. **Inspect Context**: Read the target repository or workspace constraints before mutating files.
-2. **Execute Deterministically**: Run `python3 scripts/self_check.py` or `python3 scripts/self_check.py` rather than guessing outputs freehand.
-3. **Verify Quality Gates**: Run `python3 scripts/self_check.py` and confirm zero errors before reporting completion.
+The rehearsal and `scripts/self_check.py` need only Python 3.10 or later. The programs in `tools/` also need `requirements.txt`.
 
-## Quality Bar & Anti-Scope
+## How to work
 
-### It's working if...
-- `python3 scripts/self_check.py` exits `0`.
-- Outputs match the `DESIGN:OS` 2:1 axonometric B&W art direction and deterministic verification gates.
-- Execution remains 100% local with zero external telemetry (`PRIVACY.md`).
+1. Read the record itself, not only its title. State its `review_status` whenever you rely on it.
+2. Treat `unreviewed` as unverified. Most records are, and none has had expert review.
+3. Say what you could not check. A clean registry or a passing audit does not show that the teaching works.
+4. Before you finish a change to this repository, run the commands listed in `CONTRIBUTING.md`.
 
-### When NOT to use
-- Pure reference API lookups where an experienced engineer just wants a one-line CLI flag answer.
-- Clinical, medical, or accredited K-12 compliance grading requiring licensed human oversight.
-- Automated code generation where the user wants the task finished rather than explained.
+## Not in this repository
+
+- A tutor that teaches or grades learners. `90-agent-runtime` is a specification.
+- A general course generator or validator. The audit supports one course profile.
+- Clinical, medical or accredited grading decisions. Those need a qualified person.

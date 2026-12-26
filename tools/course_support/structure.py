@@ -145,10 +145,8 @@ def check_structure(course, sessions, profile, exams):
     for group in exam_groups:
         items = object_list(group.get("items"), str(group.get("id")), errors)
         unique(items, str(group.get("id")), errors)
-        if any(type(t.get("points")) is not int or t["points"] < 0 for t in items):
-            errors.append("EXAM_POINTS: integer points required")
-        elif sum(t["points"] for t in items) != 10:
-            errors.append("EXAM_POINTS: total must be ten")
+        if len(items) != 10 or any(type(t.get("points")) is not int or t["points"] != 1 for t in items):
+            errors.append(f"EXAM_POINTS: {group.get('id')} needs ten questions worth one point each")
         for item in items:
             tags = ids(item.get("standard_ids"))
             if not tags or set(tags) - required:

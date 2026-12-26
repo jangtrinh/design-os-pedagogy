@@ -22,4 +22,4 @@ Run a read-only diagnostic check of the `design-os-pedagogy` installation and re
    - Manifest integrity (`.claude-plugin`, `.codex-plugin`, `.agents/plugins`, `.factory-plugin`)
    - Canonical skill (`skills/design-os-pedagogy/SKILL.md`)
    - Trust & privacy governance (`PRIVACY.md`, `SECURITY.md`, `LICENSE`)
-   - Domain command readiness (`python3 scripts/self_check.py`)
+   - Python version (3.10 or later) and whether the packages in `requirements.txt` are installed

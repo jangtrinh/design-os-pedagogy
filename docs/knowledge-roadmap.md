@@ -19,11 +19,11 @@ The project has a functioning knowledge registry and a narrow, authored fraction
 
 The baseline before this run was 86 records, 326 references, five source records, 83 unreviewed records, 69 legacy warnings and 70 passing software tests. Eight records were added. Seven existing documents were migrated to explicit v2 metadata and repaired; they remain unreviewed. The smaller legacy count is a structural improvement, not evidence of expert approval.
 
-Full evidence and validation are recorded under [this run's plan](../plans/20260917-knowledge-course-design/plan.md). The generated baseline preserves pre-edit counts, source hashes and test output.
+Full evidence and validation are recorded under [this run's plan](https://github.com/jangtrinh/design-os-pedagogy/blob/main/plans/20260917-knowledge-course-design/plan.md). The generated baseline preserves pre-edit counts, source hashes and test output.
 
 ## What can be used now
 
-Start with the [course-design assistant](../90-agent-runtime/prompts/course-design-assistant.md), [CAP-02 protocol](../70-capabilities/design/instructional-system-design-protocol.md), [blueprint template](templates/course-blueprint.yaml) and [acceptance scenarios](../90-agent-runtime/evals/course-design-acceptance.md).
+Start with the [course-design assistant](https://github.com/jangtrinh/design-os-pedagogy/blob/main/90-agent-runtime/prompts/course-design-assistant.md), [CAP-02 protocol](https://github.com/jangtrinh/design-os-pedagogy/blob/main/70-capabilities/design/instructional-system-design-protocol.md), [blueprint template](templates/course-blueprint.yaml) and [acceptance scenarios](https://github.com/jangtrinh/design-os-pedagogy/blob/main/90-agent-runtime/evals/course-design-acceptance.md).
 
 The workflow asks for goals, age, educational setting, subject proficiency, language, access, delivery and time constraints. It then builds a subject-source map, prerequisite sequence and outcome-assessment-practice alignment before writing units. A unit includes examples, checked answers, error analysis, practice, feedback, transfer and an appropriate revisit. The resulting course remains a proposal until the relevant reviews are performed.
 
